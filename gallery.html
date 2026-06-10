@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Marketplace</title>
+    <style>
+        :root{
+            --bg:#07111f;
+            --panel:rgba(255,255,255,.08);
+            --panel-strong:rgba(255,255,255,.12);
+            --line:rgba(255,255,255,.12);
+            --text:#edf2ff;
+            --muted:rgba(237,242,255,.72);
+            --accent:#f59e0b;
+            --accent-2:#8b5cf6;
+            --good:#22c55e;
+            --shadow:0 18px 50px rgba(0,0,0,.28);
+            --radius:22px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(139,92,246,.25), transparent 30%),
+                radial-gradient(circle at top right, rgba(245,158,11,.18), transparent 28%),
+                linear-gradient(180deg, #08101d 0%, #0b1628 45%, #08101d 100%);
+            color: var(--text);
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(14px);
+            background: rgba(4, 10, 20, .72);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .brand-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent));
+            box-shadow: 0 10px 25px rgba(139,92,246,.25);
+            flex: 0 0 auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: .25s ease;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .hero {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 42px 24px 18px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.25fr .85fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .hero-card {
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .hero-main {
+            padding: 34px;
+            position: relative;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            isolation: isolate;
+        }
+
+        .hero-main::before,
+        .hero-main::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(10px);
+            opacity: .9;
+            z-index: -1;
+        }
+
+        .hero-main::before {
+            width: 180px;
+            height: 180px;
+            right: -20px;
+            top: 20px;
+            background: rgba(245,158,11,.22);
+        }
+
+        .hero-main::after {
+            width: 240px;
+            height: 240px;
+            left: -70px;
+            bottom: -70px;
+            background: rgba(139,92,246,.24);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            width: fit-content;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            background: rgba(255,255,255,.04);
+            font-size: 14px;
+        }
+
+        h1 {
+            margin: 16px 0 12px;
+            font-size: clamp(2.2rem, 4vw, 4.5rem);
+            line-height: 1.03;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 64ch;
+            color: var(--muted);
+            font-size: 1.03rem;
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 26px;
+        }
+
+        .btn {
+            appearance: none;
+            border: 0;
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform .2s ease, opacity .2s ease, box-shadow .2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            color: #111827;
+            background: linear-gradient(135deg, #fbbf24, #fb923c);
+            box-shadow: 0 12px 28px rgba(251,146,60,.25);
+        }
+
+        .btn-secondary {
+            color: white;
+            background: rgba(255,255,255,.08);
+            border: 1px solid var(--line);
+        }
+
+        .hero-side {
+            display: grid;
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 22px;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .stat-label {
+            margin: 6px 0 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .section {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 18px 24px 42px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 1.7rem;
+        }
+
+        .section-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-inner {
+            padding: 22px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .panel-title h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.04);
+            color: var(--muted);
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(7,17,31,.9);
+            color: white;
+            border-radius: 14px;
+            padding: 13px 14px;
+            outline: none;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 112px;
+            resize: vertical;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(237,242,255,.45);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(245,158,11,.55);
+            box-shadow: 0 0 0 4px rgba(245,158,11,.12);
+        }
+
+        .helper {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .submit-btn {
+            justify-self: start;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #111827;
+            background: linear-gradient(135deg, #fbbf24, #fb923c);
+            box-shadow: 0 12px 28px rgba(251,146,60,.25);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            overflow: hidden;
+            border-radius: 24px;
+            background: rgba(255,255,255,.06);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 60px rgba(0,0,0,.36);
+        }
+
+        .thumb {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            display: block;
+            background: #0f172a;
+        }
+
+        .card-content {
+            padding: 16px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card h4 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 6px 0 0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .meta {
+            display: grid;
+            gap: 6px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .price {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .card-actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mini-btn {
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.05);
+            color: white;
+            padding: 9px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .mini-btn.danger {
+            border-color: rgba(239,68,68,.25);
+            background: rgba(239,68,68,.12);
+        }
+
+        .sections-1 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 22px;
+        }
+
+        .empty {
+            border: 1px dashed rgba(255,255,255,.18);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: center;
+            color: var(--muted);
+            background: rgba(255,255,255,.04);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px 18px 36px;
+        }
+
+        @media (max-width: 980px) {
+            .hero-grid,
+            .grid-2,
+            .split,
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-wrap {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .hero-main {
+                min-height: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-wrap">
+        <div class="brand">
+            <div class="brand-badge">🎨</div>
+            <div>
+                <div style="font-size:1.05rem;">Art Marketplace</div>
+                <div style="font-size:.84rem;color:var(--muted);font-weight:600;">Create, list, and sell artwork</div>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#featured">Featured</a>
+            <a href="#studio">List Artwork</a>
+            <a href="#sell">Sell Artwork</a>
+            <a href="#mine">My Listings</a>
+            <a href="#market">Marketplace</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="hero-grid">
+        <div class="hero-card hero-main">
+            <div class="eyebrow">✨ Premium art showcase and listing system</div>
+            <h1>List your artwork first, then sell it separately.</h1>
+            <p>
+                A polished Java + HTML project for your OOP assignment with a professional gallery interface,
+                separate artwork listing flow, and a clean selling workflow for your own creations.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#studio">Start listing</a>
+                <a class="btn btn-secondary" href="#sell">Sell artwork</a>
+            </div>
+        </div>
+
+        <div class="hero-side">
+            <div class="hero-card stat-card">
+                <div class="stat-value" id="countTotal">0</div>
+                <div class="stat-label">artworks currently visible in your marketplace</div>
+            </div>
+            <div class="hero-card stat-card">
+                <div class="stat-value" id="countDrafts">0</div>
+                <div class="stat-label">artworks saved in your personal listing area</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="section" id="featured">
+    <div class="section-head">
+        <div>
+            <h2>Featured masterpieces</h2>
+            <p>These are shown as premium showcase pieces with real artwork images and correct proportions.</p>
+        </div>
+        <div class="badge">Curated gallery</div>
+    </div>
+    <div class="gallery" id="featuredGallery"></div>
+</section>
+
+<section class="section" id="studio">
+    <div class="section-head">
+        <div>
+            <h2>List your own artwork</h2>
+            <p>Add your own artwork to your private list first. After that, you can sell it separately.</p>
+        </div>
+        <div class="badge">Step 1: create listing</div>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-inner">
+                <div class="panel-title">
+                    <h3>Artwork details</h3>
+                    <span class="badge">My artwork</span>
+                </div>
+
+                <form id="listingForm">
+                    <div class="form-row">
+                        <input type="text" id="listTitle" placeholder="Artwork title" required>
+                        <input type="text" id="listArtist" placeholder="Artist name" required>
+                    </div>
+
+                    <div class="form-row-3">
+                        <input type="text" id="listMedium" placeholder="Medium / type" required>
+                        <input type="number" id="listYear" placeholder="Created year" min="1000" max="2100">
+                        <input type="number" id="listPrice" placeholder="Expected price" min="0" required>
+                    </div>
+
+                    <textarea id="listDescription" placeholder="Short description of your artwork"></textarea>
+
+                    <div class="form-row">
+                        <input type="text" id="listSellerName" placeholder="Your name / seller name" required>
+                        <input type="email" id="listSellerEmail" placeholder="Email" required>
+                    </div>
+
+                    <div class="form-row">
+                        <input type="text" id="listSellerPhone" placeholder="Contact number" required>
+                        <input type="url" id="listImageUrl" placeholder="Image URL (optional)">
+                    </div>
+
+                    <div class="helper">
+                        If you do not paste an image URL, a stylish artwork-style thumbnail will be created automatically.
+                    </div>
+
+                    <button class="submit-btn" type="submit">Save to My Listings</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-inner">
+                <div class="panel-title">
+                    <h3>Listing workflow</h3>
+                    <span class="badge">Step 2: sell later</span>
+                </div>
+
+                <div class="empty" style="text-align:left;">
+                    <p style="margin-top:0;"><strong>How it works:</strong></p>
+                    <p>1. Add your artwork in the form on the left.</p>
+                    <p>2. It appears in <strong>My Listings</strong> as a private draft.</p>
+                    <p>3. Choose that draft in the <strong>Sell Artwork</strong> section below.</p>
+                    <p>4. Set the final selling price and publish it to the marketplace.</p>
+                </div>
+
+                <div class="helper" style="margin-top:14px;">
+                    This separation makes your project look cleaner and also helps in viva because the listing and selling stages are different.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="sell">
+    <div class="section-head">
+        <div>
+            <h2>Sell listed artwork</h2>
+            <p>Select one of your saved artworks and move it to the marketplace with seller details.</p>
+        </div>
+        <div class="badge">Step 3: publish sale</div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <div class="panel-inner">
+                <div class="panel-title">
+                    <h3>Publish for sale</h3>
+                    <span class="badge">Separate selling option</span>
+                </div>
+
+                <form id="sellForm">
+                    <div class="form-row">
+                        <select id="sellSelect" required>
+                            <option value="">Select your listed artwork</option>
+                        </select>
+                        <input type="number" id="sellPrice" placeholder="Selling price" min="0" required>
+                    </div>
+
+                    <textarea id="sellNote" placeholder="Optional note for buyers"></textarea>
+
+                    <button class="submit-btn" type="submit">Move to Marketplace</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-inner">
+                <div class="panel-title">
+                    <h3>Marketplace preview</h3>
+                    <span class="badge">Live view</span>
+                </div>
+                <div class="helper" style="margin-bottom:12px;">
+                    Once an artwork is sold, it appears in the marketplace section with the seller contact info attached.
+                </div>
+                <div class="empty">
+                    The live marketplace updates below when you list and sell artwork.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="mine">
+    <div class="section-head">
+        <div>
+            <h2>My listings</h2>
+            <p>These are your saved artworks before they are sent to the marketplace.</p>
+        </div>
+        <div class="badge">Private drafts</div>
+    </div>
+    <div class="gallery" id="draftsGallery"></div>
+</section>
+
+<section class="section" id="market">
+    <div class="section-head">
+        <div>
+            <h2>Marketplace</h2>
+            <p>Featured masterpieces plus any artworks you publish for sale.</p>
+        </div>
+        <div class="badge">Public listings</div>
+    </div>
+    <div class="gallery" id="marketplaceGallery"></div>
+</section>
+
+<footer>
+    © 2026 Art Marketplace | OOP project in Java + HTML
+</footer>
+
+<script>
+    const palette = [
+        ["#0ea5e9", "#8b5cf6"],
+        ["#f59e0b", "#ef4444"],
+        ["#22c55e", "#06b6d4"],
+        ["#fb7185", "#a855f7"]
+    ];
+
+    const state = {
+        drafts: [],
+        marketplace: [
+            {
+                id: "feat-1",
+                title: "The Starry Night",
+                artist: "Vincent van Gogh",
+                medium: "Oil on canvas",
+                year: "1889",
+                price: 1000000,
+                sellerName: "Museum Collection",
+                sellerEmail: "curator@museum.org",
+                sellerPhone: "+1 555 0101",
+                description: "A famous Post-Impressionist masterpiece with swirling skies and bold color.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/e/ea/The_Starry_Night.jpg",
+                featured: true
+            },
+            {
+                id: "feat-2",
+                title: "Mona Lisa",
+                artist: "Leonardo da Vinci",
+                medium: "Oil on poplar panel",
+                year: "1503",
+                price: 2000000,
+                sellerName: "Louvre Museum",
+                sellerEmail: "info@louvre.fr",
+                sellerPhone: "+33 1 40 20 50 50",
+                description: "A Renaissance portrait known for its subtle expression and historical value.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Mona_Lisa.jpg",
+                featured: true
+            },
+            {
+                id: "feat-3",
+                title: "The Scream",
+                artist: "Edvard Munch",
+                medium: "Oil, tempera, pastel and crayon",
+                year: "1893",
+                price: 1500000,
+                sellerName: "National Gallery",
+                sellerEmail: "contact@nationalgallery.no",
+                sellerPhone: "+47 22 20 04 00",
+                description: "An iconic expressionist artwork symbolizing emotion and anxiety.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/f/f4/The_Scream.jpg",
+                featured: true
+            }
+        ]
+    };
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#39;");
+    }
+
+    function escapeXml(value) {
+        return escapeHtml(value);
+    }
+
+    function createPlaceholderImage(title, c1, c2) {
+        const safeTitle = escapeXml(title || "Artwork");
+        const svg =
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="${c2}"/>
+                    </linearGradient>
+                    <radialGradient id="shine" cx="30%" cy="25%" r="80%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity=".24"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="800" height="600" fill="url(#bg)"/>
+                <rect width="800" height="600" fill="url(#shine)"/>
+                <circle cx="160" cy="130" r="115" fill="rgba(255,255,255,.12)"/>
+                <circle cx="640" cy="180" r="95" fill="rgba(255,255,255,.08)"/>
+                <path d="M90 475 C210 350, 300 560, 430 430 S660 390, 740 505" stroke="rgba(255,255,255,.28)" stroke-width="20" fill="none" stroke-linecap="round"/>
+                <path d="M115 405 C245 300, 335 470, 470 345 S650 315, 715 395" stroke="rgba(0,0,0,.18)" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <text x="50%" y="87%" text-anchor="middle" font-size="46" font-family="Segoe UI, Arial, sans-serif" fill="rgba(255,255,255,.95)" font-weight="700">${safeTitle}</text>
+            </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function fallbackByIndex(title, idx) {
+        const colors = palette[idx % palette.length];
+        return createPlaceholderImage(title, colors[0], colors[1]);
+    }
+
+    function buildCard(item, section) {
+        const isFeatured = !!item.featured;
+        const badgeText = isFeatured ? "Featured" : (section === "drafts" ? "My listing" : "For sale");
+
+        const imageSrc = item.image || fallbackByIndex(item.title, item.id.length);
+        const sellerLine = section === "drafts"
+            ? `<div class="meta"><div><strong>Status:</strong> Draft</div><div><strong>Owner:</strong> ${escapeHtml(item.sellerName)}</div></div>`
+            : `<div class="meta">
+                    <div><strong>Seller:</strong> ${escapeHtml(item.sellerName)}</div>
+                    <div><strong>Contact:</strong> ${escapeHtml(item.sellerPhone)}</div>
+                    <div><strong>Email:</strong> ${escapeHtml(item.sellerEmail)}</div>
+               </div>`;
+
+        const actionButtons = section === "drafts"
+            ? `<div class="card-actions">
+                    <button class="mini-btn" onclick="selectForSale('${item.id}')">Sell this artwork</button>
+                    <button class="mini-btn danger" onclick="removeDraft('${item.id}')">Delete</button>
+               </div>`
+            : "";
+
+        return `
+            <article class="card">
+                <img class="thumb" src="${escapeHtml(imageSrc)}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallbackByIndex(item.title, item.id.length)}'">
+                <div class="card-content">
+                    <div class="card-top">
+                        <div>
+                            <h4>${escapeHtml(item.title)}</h4>
+                            <p class="sub">${escapeHtml(item.artist)} • ${escapeHtml(item.medium || "Artwork")}${item.year ? " • " + escapeHtml(item.year) : ""}</p>
+                        </div>
+                        <span class="badge">${badgeText}</span>
+                    </div>
+
+                    ${item.description ? `<p class="sub">${escapeHtml(item.description)}</p>` : ""}
+
+                    <div class="meta">
+                        <div class="price">₹${Number(item.price).toLocaleString("en-IN")}</div>
+                        ${sellerLine}
+                    </div>
+
+                    ${actionButtons}
+                </div>
+            </article>
+        `;
+    }
+
+    function renderFeatured() {
+        const container = document.getElementById("featuredGallery");
+        container.innerHTML = state.marketplace
+            .filter(item => item.featured)
+            .map(item => buildCard(item, "market"))
+            .join("");
+    }
+
+    function renderDrafts() {
+        const container = document.getElementById("draftsGallery");
+        const sellSelect = document.getElementById("sellSelect");
+
+        if (state.drafts.length === 0) {
+            container.innerHTML = `
+                <div class="empty" style="grid-column:1/-1;">
+                    No saved artwork yet. Fill the “List your own artwork” form to create your first listing.
+                </div>
+            `;
+        } else {
+            container.innerHTML = state.drafts.map(item => buildCard(item, "drafts")).join("");
+        }
+
+        sellSelect.innerHTML = `<option value="">Select your listed artwork</option>` +
+            state.drafts.map(item =>
+                `<option value="${item.id}">${escapeHtml(item.title)} — ${escapeHtml(item.artist)}</option>`
+            ).join("");
+
+        document.getElementById("countDrafts").textContent = state.drafts.length.toString();
+    }
+
+    function renderMarketplace() {
+        const container = document.getElementById("marketplaceGallery");
+        const publicItems = state.marketplace.filter(item => item.featured || item.forSale);
+
+        container.innerHTML = publicItems.length
+            ? publicItems.map(item => buildCard(item, "market")).join("")
+            : `<div class="empty" style="grid-column:1/-1;">No public artwork listed yet.</div>`;
+
+        document.getElementById("countTotal").textContent = publicItems.length.toString();
+    }
+
+    function renderAll() {
+        renderFeatured();
+        renderDrafts();
+        renderMarketplace();
+    }
+
+    document.getElementById("listingForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const title = document.getElementById("listTitle").value.trim();
+        const artist = document.getElementById("listArtist").value.trim();
+        const medium = document.getElementById("listMedium").value.trim();
+        const year = document.getElementById("listYear").value.trim();
+        const price = document.getElementById("listPrice").value.trim();
+        const description = document.getElementById("listDescription").value.trim();
+        const sellerName = document.getElementById("listSellerName").value.trim();
+        const sellerEmail = document.getElementById("listSellerEmail").value.trim();
+        const sellerPhone = document.getElementById("listSellerPhone").value.trim();
+        const imageUrl = document.getElementById("listImageUrl").value.trim();
+
+        const id = "draft-" + Date.now();
+
+        state.drafts.unshift({
+            id,
+            title,
+            artist,
+            medium,
+            year,
+            price: Number(price),
+            description,
+            sellerName,
+            sellerEmail,
+            sellerPhone,
+            image: imageUrl || fallbackByIndex(title, state.drafts.length + 1),
+            forSale: false,
+            featured: false
+        });
+
+        this.reset();
+        renderAll();
+        document.getElementById("mine").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("sellForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById("sellSelect").value;
+        const sellPrice = document.getElementById("sellPrice").value.trim();
+        const sellNote = document.getElementById("sellNote").value.trim();
+
+        if (!id) {
+            alert("Please select one of your listed artworks first.");
+            return;
+        }
+
+        const index = state.drafts.findIndex(item => item.id === id);
+        if (index === -1) {
+            alert("Selected artwork not found.");
+            return;
+        }
+
+        const item = state.drafts.splice(index, 1)[0];
+
+        state.marketplace.unshift({
+            ...item,
+            price: Number(sellPrice || item.price),
+            description: sellNote || item.description,
+            forSale: true,
+            featured: false
+        });
+
+        this.reset();
+        renderAll();
+        document.getElementById("market").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function selectForSale(id) {
+        document.getElementById("sellSelect").value = id;
+        document.getElementById("sell").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function removeDraft(id) {
+        const idx = state.drafts.findIndex(item => item.id === id);
+        if (idx !== -1) {
+            state.drafts.splice(idx, 1);
+            renderAll();
+        }
+    }
+
+    window.selectForSale = selectForSale;
+    window.removeDraft = removeDraft;
+
+    renderAll();
+</script>
+
+</body>
+</html>
